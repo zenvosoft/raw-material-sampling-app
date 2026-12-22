@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Suppliers</h1>{{if can $ "supervisor"}}<a class="button" href="/suppliers/new">Add a supplier</a>{{end}}</div>
+<p class="hint">A supplier is approved for each material on the page of the material.</p>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Status</th><th></th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td>{{.Code}}</td><td>{{.Name}}</td><td>{{if .Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Inactive"}}{{end}}</td><td><a href="/lots?q={{.Label}}">Lots</a>{{if can $ "supervisor"}} · <a href="/suppliers/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No suppliers.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

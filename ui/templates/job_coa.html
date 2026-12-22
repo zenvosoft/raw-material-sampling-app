@@ -1,0 +1,12 @@
+{{define "content"}}
+{{$j := .D.Job}}
+<div class="page-head"><h1>Certificate for {{$j.Number}}</h1><a class="button ghost" href="/jobs/{{$j.ID}}">Back</a></div>
+<p>{{.D.Material.Label}} from {{.D.Supplier.Name}}, supplier lot <strong>{{.D.Lot.SupplierLot}}</strong>. The certificate must name this lot.</p>
+{{if eq $j.Status "done"}}<p class="flash">The sample is decided. The certificate can no longer be changed.</p>{{else if not .D.Rows}}<p class="flash">No test of this sample uses the certificate.</p>{{else}}
+<form method="post" action="/jobs/{{$j.ID}}/certificate" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="short">{{input .D.F "reference" "Certificate number" "text" "required" "maxlength=80"}}</div>
+<div class="table-wrap"><table><thead><tr><th>Test</th><th>Our limits</th><th>Value on the certificate</th><th>Used for</th></tr></thead>
+<tbody>{{range .D.Rows}}{{$v := .Value}}<tr><td>{{.Test.Name}}</td><td>{{.Test.Limits}}</td><td>{{if .Test.Number}}<input type="number" step="any" name="coa_{{.Test.ID}}" value="{{.Value}}" aria-label="{{.Test.Name}}">{{else}}<select name="coa_{{.Test.ID}}" aria-label="{{.Test.Name}}"><option value="">–</option><option value="pass"{{if eq $v "pass"}} selected{{end}}>Conforms</option><option value="fail"{{if eq $v "fail"}} selected{{end}}>Does not conform</option></select>{{end}}{{if .Error}}<span class="field-error">{{.Error}}</span>{{end}}</td>
+<td>{{if .Test.Own}}{{if .Test.COATol}}Comparison, up to {{num .Test.COATol}} difference{{else}}Record{{end}}{{else}}Accepted instead of our own test{{end}}</td></tr>{{end}}</tbody></table></div>
+<button type="submit">Save the certificate</button></form>{{end}}
+{{end}}

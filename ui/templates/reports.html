@@ -1,0 +1,17 @@
+{{define "content"}}
+<h1>Reports</h1>
+<form method="get" class="filters">{{input .D.F "from" "From" "date" "required"}}{{input .D.F "to" "To (included)" "date" "required"}}<button type="submit">Show</button></form>
+{{if .D.F.OK}}{{$r := .D.R}}
+<div class="stats">
+<div class="stat"><strong>{{$r.Lots}}</strong><span>Deliveries decided</span></div>
+<div class="stat"><strong>{{if $r.Lots}}{{pct $r.Accepted}}{{else}}–{{end}}</strong><span>Released without condition</span></div>
+<div class="stat"><strong>{{if $r.Lots}}{{num $r.Sampled}} h{{else}}–{{end}}</strong><span>Arrival to last sample</span></div>
+<div class="stat"><strong>{{if $r.Lots}}{{num $r.Hours}} h{{else}}–{{end}}</strong><span>Arrival to decision</span></div>
+<div class="stat"><strong>{{$r.Spared}} ({{pct $r.SparedShare}})</strong><span>Tests accepted from certificates</span></div></div>
+<div class="page-head"><h2>Suppliers</h2><a class="button ghost" href="/reports?from={{.D.F.Get "from"}}&amp;to={{.D.F.Get "to"}}&amp;format=csv">Export CSV</a></div>
+<div class="table-wrap"><table><thead><tr><th>Supplier</th><th class="num">Lots</th><th class="num">Released</th><th class="num">With condition</th><th class="num">Rejected</th><th class="num">Accepted</th><th class="num">Certificate not confirmed</th><th class="num">With damage</th></tr></thead>
+<tbody>{{range $r.Suppliers}}<tr><td>{{.Supplier.Label}}</td><td class="num">{{.Lots}}</td><td class="num">{{.Released}}</td><td class="num">{{.Conditional}}</td><td class="num">{{.Rejected}}</td><td class="num">{{pct .Accepted}}</td><td class="num">{{.Unconfirmed}}</td><td class="num">{{.Damaged}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No delivery was decided in this period.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Only first decisions of deliveries count, on the day of the decision. Accepted = lots released without condition ÷ decided lots × 100. Times are averages in hours, nights and weekends included.</p>
+<section class="card"><h2>Tests that failed most often</h2>{{bars .D.Failures}}</section>{{end}}
+{{end}}

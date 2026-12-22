@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1>Sampling jobs</h1>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Sample, lot, material, sampler" aria-label="Search">
+<select name="state" aria-label="State"><option value="">Any state</option>{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $.D.State}} selected{{end}}>{{.Label}}</option>{{end}}</select><button type="submit">Filter</button></form>
+{{template "jobtable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

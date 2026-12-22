@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>{{.D.Title}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}{{choose .D.F "kind" "Rule" .D.Options "required"}}</div>
+<p class="hint">Fill in only the part that belongs to the chosen rule.</p>
+<fieldset><legend>Square root: fixed part + factor × √N, rounded up</legend><div class="form-grid">{{input .D.F "plus" "Fixed part" "number" "step=any" "min=0"}}{{input .D.F "factor" "Factor" "number" "step=any" "min=0"}}</div></fieldset>
+<fieldset><legend>Fixed number or percentage</legend><div class="form-grid">{{input .D.F "count" "Containers" "number" "min=1"}}{{input .D.F "percent" "Percent" "number" "step=any" "min=0" "max=100"}}</div></fieldset>
+<fieldset><legend>Table of lot sizes</legend>{{textarea .D.F "table" "One line per size: lot size up to, containers to open, failures accepted. The last line starts with more." "placeholder=8, 2, 0"}}</fieldset>
+{{if .D.Edit}}{{checkbox .D.F "active" "Active"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

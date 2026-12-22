@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Retained samples</h1>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Sample, lot, material, shelf" aria-label="Search">
+<select name="state" aria-label="State"><option value="">In storage</option><option value="due"{{if eq .D.State "due"}} selected{{end}}>Storage time over</option><option value="gone"{{if eq .D.State "gone"}} selected{{end}}>Removed</option></select><button type="submit">Filter</button></form>
+<div class="table-wrap"><table><thead><tr><th>Sample</th><th>Material</th><th>Lot</th><th class="num">Amount</th><th>Shelf</th><th>Keep until</th><th></th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/jobs/{{.Job.ID}}">{{.Job.Number}}-R</a></td><td>{{.Material.Label}}</td><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a></td><td class="num">{{num .Job.RetainAmount}} g</td><td>{{.Job.RetainPlace}}</td><td>{{date .Job.RetainUntil}}{{if and .Job.Kept (.Job.RetainUntil.Before $.D.Now)}} {{badge "warn" "Over"}}{{end}}</td>
+<td>{{if .Job.Kept}}{{if can $ "operator"}}<details><summary>Remove</summary><form method="post" action="/retains/{{.Job.ID}}/remove">{{csrf $}}<input name="note" placeholder="Reason" aria-label="Reason" required maxlength="200"> <button class="ghost" type="submit">Remove</button></form></details>{{end}}{{else}}{{date .Job.RetainGone}} by {{.Job.RetainGoneBy}}: {{.Job.RetainNote}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No retained samples here.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Kept until = expiry of the lot, or its arrival if it has no expiry, plus the months in the settings.</p>
+{{end}}

@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1>{{.D.Title}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}{{input .D.F "method" "Method" "text" "maxlength=80"}}{{choose .D.F "kind" "Kind" .D.Options "required"}}{{choose .D.F "scope" "Tested on" .D.More "required"}}{{input .D.F "amount" "Amount for one test in g" "number" "step=any" "min=0"}}{{input .D.F "position" "Order in the list" "number" "min=0" "max=999"}}</div>
+<fieldset><legend>A number with limits</legend><div class="form-grid">{{input .D.F "min" "Lower limit" "number" "step=any"}}{{input .D.F "max" "Upper limit" "number" "step=any"}}{{input .D.F "unit" "Unit" "text" "maxlength=20"}}</div></fieldset>
+<fieldset><legend>Pass or fail</legend>{{input .D.F "expected" "What is accepted" "text" "maxlength=200"}}</fieldset>
+{{checkbox .D.F "always" "Always tested here, also on reduced lots"}}
+{{checkbox .D.F "critical" "Critical: a failure can only end in rejection"}}
+{{checkbox .D.F "counted" "Counted: some opened containers may fail, as the sampling plan allows"}}
+{{checkbox .D.F "coa" "The certificate of the supplier must give a value"}}
+<div class="short">{{input .D.F "coa_tol" "Largest difference between our mean and the certificate, empty = not compared" "number" "step=any" "min=0"}}</div>
+<div class="actions"><button type="submit">Save</button><a href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

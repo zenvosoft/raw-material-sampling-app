@@ -1,0 +1,18 @@
+{{define "content"}}
+{{$j := .D.Job}}
+<div class="page-head"><h1>Sample {{.D.Material.Name}}</h1><a class="button ghost" href="/jobs/{{$j.ID}}">Back to {{$j.Number}}</a></div>
+<p>{{.D.Lot.Number}}, supplier lot {{.D.Lot.SupplierLot}}, at {{.D.Lot.Place}}. Take <strong class="amount">{{num $j.NeedEach}} g</strong> or more from every container below.</p>
+{{if .D.Material.Care}}<p class="care"><strong>Protection:</strong> {{.D.Material.Care}}</p>{{end}}
+<form method="post" action="/jobs/{{$j.ID}}/sample" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "booth" "Booth or sampling place" "text" "required" "maxlength=60"}}{{if $j.RetainAmount}}{{input .D.F "retain_place" (printf "Shelf for the retained sample (%v g)" $j.RetainAmount) "text" "maxlength=60"}}{{end}}</div>
+{{checkbox .D.F "clean" "Booth, tools and sample bags are clean, and no other material is in the booth"}}
+<div class="takes">{{range .D.Rows}}{{$id := .Draw.ID}}<fieldset><legend>Container {{.Draw.Container}}</legend>
+<div class="field"><label for="a{{$id}}">Amount taken in g</label><input id="a{{$id}}" type="number" step="any" min="0" name="amount_{{$id}}" value="{{.Amount}}" inputmode="decimal"></div>
+<label class="check"><input type="checkbox" name="seal_{{$id}}" value="on"{{if .SealBad}} checked{{end}}> Seal broken or container damaged</label>
+<div class="field"><label for="n{{$id}}">Remark</label><input id="n{{$id}}" name="note_{{$id}}" value="{{.Note}}" maxlength="200"></div>
+{{if .Error}}<span class="field-error">{{.Error}}</span>{{end}}</fieldset>{{end}}</div>
+<p class="hint">Leave the amount empty for a container you have not opened yet. You can save and go on later.</p>
+<button class="big" type="submit">Save samples</button></form>
+<details class="card"><summary>A container cannot be sampled</summary><p class="hint">Another one is drawn at random. The exchange stays on record.</p>
+{{range .D.Rows}}<form method="post" action="/draws/{{.Draw.ID}}/replace" class="inline swap">{{csrf $}}<strong>Container {{.Draw.Container}}</strong><input name="why" placeholder="Reason" aria-label="Reason for container {{.Draw.Container}}" required maxlength="200"><button class="ghost" type="submit">Draw another</button></form>{{end}}</details>
+{{end}}

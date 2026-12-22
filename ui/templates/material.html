@@ -1,0 +1,25 @@
+{{define "content"}}
+{{$m := .D.Material}}
+<div class="page-head"><h1>{{$m.Label}}{{if not $m.Active}} {{badge "muted" "Inactive"}}{{end}}</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/materials/{{$m.ID}}/test">Add a test</a><a class="button ghost" href="/materials/{{$m.ID}}/edit">Edit</a>{{end}}<a class="button ghost" href="/materials/{{$m.ID}}/trend">Trend</a><a class="button ghost" href="/materials/{{$m.ID}}/results.csv">Results CSV</a></div></div>
+<section class="card"><dl class="facts">
+<dt>Sampling plan</dt><dd>{{.D.Plan.Label}}: {{.D.Plan.Text}}</dd>
+<dt>Example</dt><dd>{{.D.Example}} containers: open {{.D.Opened}} and take {{num .D.Need}} g from each, with full testing</dd>
+<dt>Reduced testing</dt><dd>{{if $m.QualifyLots}}clean lots needed in a row: {{$m.QualifyLots}}, from an approved supplier. One lot in {{$m.FullEvery}} is still tested in full{{if $m.GapMonths}}, and so is a lot after a break of more than {{$m.GapMonths}} months{{end}}.{{else}}never{{end}}</dd>
+<dt>Retained sample</dt><dd>{{if $m.RetainAmount}}{{num $m.RetainAmount}} g{{else}}none{{end}}</dd><dt>Retest</dt><dd>{{if $m.RetestMonths}}{{$m.RetestMonths}} months after release{{else}}not needed{{end}}</dd>
+{{if $m.Storage}}<dt>Storage</dt><dd>{{$m.Storage}}</dd>{{end}}{{if $m.Care}}<dt>Protection</dt><dd>{{$m.Care}}</dd>{{end}}</dl></section>
+<h2>Tests</h2>
+<div class="table-wrap"><table><thead><tr><th>Test</th><th>Accepted</th><th>Tested on</th><th class="num">Amount</th><th>Reduced lots</th><th>Certificate</th><th></th></tr></thead>
+<tbody>{{range .D.Tests}}<tr><td>{{.Name}}{{if .Critical}} {{badge "bad" "Critical"}}{{end}}<br><span class="hint">{{.Method}}</span></td><td>{{.Limits}}</td><td>{{if .Each}}every opened container{{if .Counted}}, counted{{end}}{{else}}composite{{end}}</td><td class="num">{{num .Amount}} g</td><td>{{if .Always}}tested{{else}}left out{{end}}</td><td>{{if .COA}}required{{if .COATol}}, difference up to {{num .COATol}}{{end}}{{else}}–{{end}}</td>
+<td>{{if can $ "supervisor"}}<div class="actions"><a href="/tests/{{.ID}}/edit">Edit</a><form method="post" action="/tests/{{.ID}}/delete" data-confirm="Remove this test? Existing samples keep it.">{{csrf $}}<button class="ghost" type="submit">Remove</button></form></div>{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No tests yet. Deliveries cannot be received before the first test is entered.</td></tr>{{end}}</tbody></table></div>
+<h2>Suppliers</h2>
+<div class="table-wrap"><table><thead><tr><th>Supplier</th><th>State</th><th>Next lot</th><th>Note</th></tr></thead>
+<tbody>{{range .D.Sources}}<tr><td>{{.Supplier.Label}}</td><td>{{if eq .Source.State "approved"}}{{badge "good" "Approved"}}{{else if eq .Source.State "blocked"}}{{badge "bad" "Blocked"}}{{else}}{{badge "info" "Trial"}}{{end}}</td><td>{{template "level" .Level}} {{.Why}}</td><td>{{.Source.Note}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No supplier entered. Deliveries are accepted on trial and tested in full.</td></tr>{{end}}</tbody></table></div>
+{{if can $ "supervisor"}}<details class="card"><summary>Approve or block a supplier for this material</summary><form method="post" action="/materials/{{$m.ID}}/source">{{csrf $}}<div class="form-grid">{{choose .D.F "supplier_id" "Supplier" .D.Suppliers "required"}}{{choose .D.F "state" "State" .D.States "required"}}{{input .D.F "note" "Note" "text" "maxlength=200"}}</div><button type="submit">Save</button></form></details>{{end}}
+<h2>Last lots</h2>
+<div class="table-wrap"><table><thead><tr><th>Lot</th><th>Supplier</th><th>Supplier lot</th><th>Arrived</th><th>State</th></tr></thead>
+<tbody>{{range .D.Lots}}<tr><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a></td><td>{{.Supplier.Name}}</td><td>{{.Lot.SupplierLot}}</td><td>{{date .Lot.Arrived}}</td><td>{{template "lotstate" .Lot}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No lots.</td></tr>{{end}}</tbody></table></div>
+{{template "history" .D.History}}
+{{end}}

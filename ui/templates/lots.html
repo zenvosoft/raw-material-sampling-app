@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>Lots</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/lots/new">Add a delivery</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" action="/lots" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Lot, material, supplier, place" aria-label="Search">
+<select name="state" aria-label="State"><option value="">Any state</option>{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $.D.State}} selected{{end}}>{{.Label}}</option>{{end}}</select><button type="submit">Filter</button></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Lot</th><th>Material</th><th>Supplier and lot</th><th class="num">Quantity</th><th>Arrived</th><th>Expiry</th><th>Place</th><th>State</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a></td><td>{{.Material.Label}}</td><td>{{.Supplier.Name}}<br><span class="hint">{{.Lot.SupplierLot}}</span></td><td class="num">{{num .Lot.Quantity}} {{.Material.Unit}}</td><td>{{date .Lot.Arrived}}</td><td>{{date .Lot.Expiry}}</td><td>{{.Lot.Place}}</td><td>{{template "lotstate" .Lot}}{{if and (or (eq .Lot.Status "released") (eq .Lot.Status "conditional")) (not .Usable)}} {{badge "bad" "Not usable"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No lots found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

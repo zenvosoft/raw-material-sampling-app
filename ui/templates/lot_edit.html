@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>Edit {{.D.Lot.Number}}</h1>
+{{if .D.Lot.Decided}}<p class="flash">The lot is decided. Only the place and the order number can still be changed.</p>{{end}}
+<form method="post" action="/lots/{{.D.Lot.ID}}/edit" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{input .D.F "supplier_lot" "Supplier lot" "text" "maxlength=60"}}{{input .D.F "quantity" (printf "Quantity in %s" .D.Material.Unit) "number" "required" "step=any" "min=0"}}
+{{input .D.F "expiry" "Expiry" "date"}}{{input .D.F "place" "Place" "text" "maxlength=60"}}{{input .D.F "order" "Order number" "text" "maxlength=60"}}</div>
+<div class="actions"><button type="submit">Save</button><a href="/lots/{{.D.Lot.ID}}">Cancel</a></div></form>
+{{end}}

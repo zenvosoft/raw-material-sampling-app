@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Sampling plans</h1>{{if can $ "supervisor"}}<a class="button" href="/plans/new">Add a plan</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Plan</th><th>Rule</th>{{range .D.Sizes}}<th class="num">N = {{.}}</th>{{end}}<th></th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td>{{.Plan.Label}}{{if not .Plan.Active}} {{badge "muted" "Inactive"}}{{end}}</td><td>{{.Plan.Text}}</td>{{range .Sizes}}<td class="num">{{.}}</td>{{end}}<td>{{if can $ "supervisor"}}<a href="/plans/{{.Plan.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="11" class="empty">No plans yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">N is the number of undamaged containers. The columns show how many are opened; in brackets, how many of them may fail a counted test. Use the plan that your quality agreement or your customer asks for. The program does not know which one you need.</p>
+{{end}}

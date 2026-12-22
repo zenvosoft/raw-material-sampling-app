@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>Settings</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D}}
+<div class="form-grid">{{input .D "site" "Site" "text" "maxlength=80"}}{{input .D "due_hours" "Sampling is due after arrival, hours" "number" "required" "min=1" "max=720"}}{{input .D "retain_months" "Keep retained samples after expiry, months" "number" "required" "min=0"}}{{input .D "warn_days" "Announce retest and expiry, days before" "number" "required" "min=0" "max=365"}}</div>
+<h2>Workload</h2>
+<div class="form-grid">{{input .D "setup_minutes" "Preparation and cleaning per lot, minutes" "number" "required" "step=any" "min=0"}}{{input .D "each_minutes" "Per opened container, minutes" "number" "required" "step=any" "min=0"}}{{input .D "day_minutes" "Sampling time available per day, minutes" "number" "required" "step=any" "min=1"}}</div>
+<button type="submit">Save</button></form>
+{{end}}

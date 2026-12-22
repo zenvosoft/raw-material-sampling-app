@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1>{{.D.Title}}</h1>
+{{if not .D.Options}}<p class="flash error">There is no sampling plan yet. <a href="/plans/new">Add a sampling plan first.</a></p>{{end}}
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "required" "maxlength=120"}}{{input .D.F "unit" "Unit of deliveries" "text" "required" "maxlength=12"}}{{choose .D.F "plan_id" "Sampling plan" .D.Options "required"}}</div>
+<div class="form-grid">{{input .D.F "care" "Protection while sampling" "text" "maxlength=300"}}{{input .D.F "storage" "Storage" "text" "maxlength=120"}}{{input .D.F "retain_amount" "Retained sample in g" "number" "step=any" "min=0"}}{{input .D.F "retest_months" "Retest after months, 0 = never" "number" "min=0" "max=240"}}</div>
+<h2>Reduced testing</h2>
+<p class="hint">Reduced lots skip the tests that are not marked "always". Their values are taken from the certificate of the supplier.</p>
+<div class="form-grid">{{input .D.F "qualify_lots" "Clean lots in a row before it starts, 0 = never" "number" "min=0" "max=100"}}{{input .D.F "full_every" "Test every k-th lot in full anyway, k =" "number" "min=0" "max=100"}}{{input .D.F "gap_months" "Ends after a break of months, 0 = no limit" "number" "min=0" "max=240"}}</div>
+{{if .D.Edit}}{{checkbox .D.F "active" "Active"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

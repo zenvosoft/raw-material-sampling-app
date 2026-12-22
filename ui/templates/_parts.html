@@ -1,0 +1,23 @@
+{{define "lotstate"}}{{if eq .Status "released"}}{{badge "good" .StatusText}}{{else if eq .Status "conditional"}}{{badge "warn" .StatusText}}{{else if eq .Status "rejected"}}{{badge "bad" .StatusText}}{{else if eq .Status "quarantine"}}{{badge "warn" .StatusText}}{{else if eq .Status "expected"}}{{badge "info" .StatusText}}{{else}}{{badge "muted" .StatusText}}{{end}}{{end}}
+
+{{define "jobstate"}}{{if eq .Status "open"}}{{if .Late}}{{badge "bad" "Late"}}{{else}}{{badge "info" .StatusText}}{{end}}{{else if eq .Status "testing"}}{{badge "warn" .StatusText}}{{else if eq .Outcome "released"}}{{badge "good" .StatusText}}{{else if eq .Outcome "rejected"}}{{badge "bad" .StatusText}}{{else}}{{badge "warn" .StatusText}}{{end}}{{end}}
+
+{{define "linestate"}}{{if eq . "ok"}}{{badge "good" "Passed"}}{{else if eq . "failed"}}{{badge "bad" "Failed"}}{{else if eq . "counted"}}{{badge "warn" "Passed with failures"}}{{else if eq . "coa"}}{{badge "good" "Certificate accepted"}}{{else if eq . "coabad"}}{{badge "bad" "Certificate outside limits"}}{{else if eq . "coaopen"}}{{badge "muted" "Certificate value missing"}}{{else}}{{badge "muted" "Open"}}{{end}}{{end}}
+
+{{define "level"}}{{if eq . "reduced"}}{{badge "good" "Reduced testing"}}{{else}}{{badge "muted" "Full testing"}}{{end}}{{end}}
+
+{{define "history"}}
+<h2>History</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "jobtable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Sample</th><th>Material</th><th>Lot</th><th>Supplier</th><th>Testing</th><th>Next step</th><th>Due</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/jobs/{{.Job.ID}}">{{.Job.Number}}</a>{{if ne .Job.Reason "arrival"}}<br><span class="hint">{{.Job.ReasonText}}</span>{{end}}</td><td>{{.Material.Label}}</td><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a><br><span class="hint">{{.Lot.SupplierLot}}</span></td><td>{{.Supplier.Name}}</td><td>{{template "level" .Job.Level}}</td>
+<td>{{template "jobstate" .Job}}{{if eq .Job.Status "open"}}<br><span class="hint">{{.Left}} containers left{{if .Job.Assigned}}, {{.Job.Assigned}}{{end}}</span>{{else if eq .Job.Status "testing"}}<br><span class="hint">{{.Verdict.Text}}</span>{{end}}</td><td>{{datetime .Job.Due}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">Nothing here.</td></tr>{{end}}</tbody></table></div>
+{{end}}

@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>Import materials</h1>
+<form method="post" enctype="multipart/form-data" class="card">{{csrf $}}{{formerror .D}}
+<p>One line per material: code, name, unit, sampling plan code. A first line with these words is skipped. All lines are added, or none.</p>
+<div class="field"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,text/csv,text/plain"></div>
+{{textarea .D "text" "Or paste the lines" "placeholder=LACT,Lactose monohydrate,kg,ROOT"}}
+<div class="actions"><button type="submit">Import</button><a href="/materials">Cancel</a></div></form>
+{{end}}

@@ -1,0 +1,12 @@
+{{define "content"}}
+{{$j := .D.Job}}
+<div class="page-head"><h1>Results for {{$j.Number}}</h1><a class="button ghost" href="/jobs/{{$j.ID}}">Back</a></div>
+<p>{{.D.Material.Label}}, lot {{.D.Lot.Number}}. {{if eq $j.Status "open"}}The composite is available after all chosen containers are sampled.{{end}}</p>
+{{if eq $j.Status "done"}}<p class="flash">The sample is decided.</p>{{else if not .D.Rows}}<p class="flash">Nothing can be entered now. {{.D.Verdict.Text}}</p>{{else}}
+<form method="post" action="/jobs/{{$j.ID}}/results" class="card">{{csrf $}}{{formerror .D.F}}
+{{range .D.Rows}}{{$t := .Test}}<fieldset><legend>{{$t.Name}}{{if $t.Unit}} in {{$t.Unit}}{{end}}</legend><p class="hint">Accepted: {{$t.Limits}}.{{if $t.Method}} Method {{$t.Method}}.{{end}}</p>
+<div class="cells">{{range .Cells}}<div class="field"><label for="{{.Name}}">{{.Label}}</label>{{$v := .Value}}{{if $t.Number}}<input id="{{.Name}}" type="number" step="any" name="{{.Name}}" value="{{.Value}}">{{else}}<select id="{{.Name}}" name="{{.Name}}"><option value="">–</option><option value="pass"{{if eq $v "pass"}} selected{{end}}>Pass</option><option value="fail"{{if eq $v "fail"}} selected{{end}}>Fail</option></select>{{end}}{{if .Error}}<span class="field-error">{{.Error}}</span>{{end}}</div>{{end}}</div></fieldset>{{end}}
+<div class="form-grid">{{input .D.F "instrument" "Instrument or logbook page" "text" "maxlength=80"}}{{input .D.F "note" "Note" "text" "maxlength=200"}}</div>
+<p class="hint">Leave a field empty if it is not tested yet. The program compares the value with the limits.</p>
+<button class="big" type="submit">Save results</button></form>{{end}}
+{{end}}

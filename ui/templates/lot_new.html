@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Add a delivery</h1>
+<form method="post" action="/lots/new" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{choose .D.F "material_id" "Material" .D.Materials "required"}}{{choose .D.F "supplier_id" "Supplier" .D.Suppliers "required"}}
+{{input .D.F "quantity" "Quantity" "number" "required" "step=any" "min=0"}}{{input .D.F "containers" "Containers" "number" "required" "min=1" "max=5000"}}
+{{input .D.F "expected" "Expected on" "date" "required"}}{{input .D.F "order" "Order number" "text" "maxlength=60"}}{{input .D.F "supplier_lot" "Supplier lot, if known" "text" "maxlength=60"}}
+</div>
+<div class="actions"><button type="submit">Announce</button><button type="submit" class="ghost" name="next" value="receive">It is here: go on to receiving</button><a href="/lots">Cancel</a></div>
+</form>
+{{end}}

@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Materials</h1>{{if can $ "supervisor"}}<div class="actions"><a class="button" href="/materials/new">Add a material</a><a class="button ghost" href="/materials/import">Import</a></div>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code or name" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Unit</th><th>Reduced testing</th><th>Retest after</th><th>Status</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/materials/{{.ID}}">{{.Code}}</a></td><td>{{.Name}}</td><td>{{.Unit}}</td><td>{{if .QualifyLots}}clean lots needed: {{.QualifyLots}}{{else}}never{{end}}</td><td>{{if .RetestMonths}}{{.RetestMonths}} months{{else}}–{{end}}</td><td>{{if .Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Inactive"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No materials. Add a sampling plan first, then the materials.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

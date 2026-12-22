@@ -1,0 +1,14 @@
+{{define "content"}}
+<div class="page-head"><h1>Trend of <a href="/materials/{{.D.Material.ID}}">{{.D.Material.Label}}</a></h1></div>
+{{if not .D.Tests}}<p class="empty">This material has no test with a number.</p>{{else}}
+<form method="get" class="filters"><select name="test" aria-label="Test">{{range .D.Tests}}<option value="{{.}}"{{if eq . $.D.Spec.Name}} selected{{end}}>{{.}}</option>{{end}}</select><button type="submit">Show</button></form>
+<div class="stats"><div class="stat"><strong>{{.D.N}}</strong><span>Samples tested here</span></div><div class="stat"><strong>{{if .D.N}}{{num .D.Mean}}{{else}}–{{end}}</strong><span>Mean{{if .D.Spec.Unit}} in {{.D.Spec.Unit}}{{end}}</span></div><div class="stat"><strong>{{if gt .D.N 1}}{{num .D.SD}}{{else}}–{{end}}</strong><span>Standard deviation between lots</span></div><div class="stat"><strong>{{.D.Spec.Limits}}</strong><span>Limits today</span></div></div>
+{{if .D.Points}}{{$g := .D.Chart}}<div class="chart-wrap"><svg class="chart" viewBox="0 0 {{$g.W}} {{$g.H}}" role="img" aria-label="Values of the last lots, listed in the table below">
+{{range $g.Lines}}<line class="{{.Class}}" x1="10" x2="790" y1="{{.Y}}" y2="{{.Y}}"/><text x="796" y="{{.Y}}" dy="4">{{.Text}}</text>{{end}}
+<polyline points="{{$g.Path}}"/>{{range $g.Dots}}<circle class="{{.Class}}" cx="{{.X}}" cy="{{.Y}}" r="6"><title>{{.Text}}</title></circle>{{end}}</svg></div>
+<p class="key"><span class="dot own"></span> own mean <span class="dot out"></span> a value outside today's limits <span class="dot coa"></span> certificate</p>{{end}}
+<div class="table-wrap"><table><thead><tr><th>Lot</th><th>Supplier</th><th>Sampled</th><th class="num">Own mean</th><th class="num">Lowest</th><th class="num">Highest</th><th class="num">Certificate</th></tr></thead>
+<tbody>{{range .D.Points}}<tr><td><a href="/jobs/{{.Job.ID}}">{{.Row.Lot.Number}}</a></td><td>{{.Row.Supplier.Name}}</td><td>{{date .At}}</td>{{if .Own}}<td class="num">{{num .Mean}}</td><td class="num">{{num .Low}}</td><td class="num">{{num .High}}</td>{{else}}<td class="num">–</td><td class="num">–</td><td class="num">–</td>{{end}}<td class="num">{{if .COASet}}{{num .COA}}{{else}}–{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No lot has a value yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">The chart and the table show the last 50 samples, oldest first. Mean and standard deviation (n − 1) are calculated from the own means of all samples.</p>{{end}}
+{{end}}

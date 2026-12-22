@@ -1,0 +1,67 @@
+/* Styles specific to sampling, labels and trends. */
+.drums{max-width:640px;margin:0 auto 4rem;text-align:center;color:var(--muted)}
+.drums div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:.6rem}
+.drums i{width:40px;height:52px;border:2px solid #b8a3b3;border-radius:6px;background:linear-gradient(#fff 0 26%,#e9e0e7 26% 30%,#fff 30% 70%,#e9e0e7 70% 74%,#fff 74%)}
+.drums i.on{background:var(--accent);border-color:var(--accent)}
+.use{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:baseline;padding:.8rem 1.1rem;border-radius:8px;border-left:8px solid}
+.use strong{font-size:1.3rem}
+.use.yes{background:var(--good-bg);border-color:var(--good)}
+.use.no{background:var(--bad-bg);border-color:var(--bad)}
+.care{background:var(--warn-bg);border-left:6px solid #d97706;padding:.6rem 1rem;border-radius:6px}
+.chosen{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0 0 .8rem}
+.chosen li{min-width:3rem;padding:.35rem .5rem;text-align:center;font-weight:700;font-size:1.15rem;border:2px solid var(--accent);border-radius:6px;font-variant-numeric:tabular-nums}
+.chosen .taken{background:var(--accent);color:#fff}
+.chosen .replaced{border-color:var(--line);color:var(--muted);text-decoration:line-through}
+.amount{font-size:1.4rem;white-space:nowrap}
+.takes{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 1rem;padding:.8rem 1rem;min-width:0}
+.takes fieldset{margin:0}
+legend{font-weight:700;padding:0 .4rem}
+.takes legend{font-size:1.15rem}
+.swap{margin:.5rem 0}
+.swap input{width:auto!important;flex:1 1 12rem;max-width:24rem}
+.cells{display:grid;gap:0 .8rem;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.short{max-width:28rem}
+.reading{margin-bottom:.25rem}
+.reading details{display:inline-block}
+.nok{color:var(--bad);font-weight:700}
+.bad-row td:first-child{border-left:5px solid var(--bad)}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+details[open]>summary{margin-bottom:.6rem}
+.verdict{font-size:1.15rem;font-weight:700;padding:.7rem 1rem;border-radius:8px;background:#e8ecf0}
+.verdict.good{background:var(--good-bg);color:var(--good)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.page-head h2{margin:0}
+.days{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.day{margin:0}
+.day ul{padding-left:1.1rem;margin:0}
+.load{height:14px;border-radius:4px;background:#e8ecf0;overflow:hidden;margin-bottom:.6rem}
+.load span{display:block;height:100%;background:var(--accent)}
+.load.over span{background:var(--bad)}
+.labels{display:flex;flex-wrap:wrap;gap:1rem}
+.label{width:80mm;background:#fff;color:#000;border:1px solid #17202a;border-radius:3px;padding:3mm;break-inside:avoid}
+.label strong{display:block;font-size:1.25rem;line-height:1.2}
+.label strong.good{border:3px solid #15803d;padding:.1rem .4rem}
+.label strong.warn{border:3px dashed #b45309;padding:.1rem .4rem}
+.label strong.bad{background:#000;color:#fff;padding:.1rem .4rem}
+.label svg{display:block;width:100%;height:13mm;margin:2mm 0 1mm}
+.label p{margin:0;line-height:1.3;overflow-wrap:anywhere}
+.chart-wrap{overflow-x:auto;margin-bottom:.5rem}
+.chart{display:block;width:100%;min-width:620px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.chart text{font-size:13px;fill:var(--muted)}
+.chart .limit{stroke:#b91c1c;stroke-width:1.5}
+.chart .middle{stroke:#64748b;stroke-dasharray:6 5}
+.chart polyline{fill:none;stroke:var(--accent);stroke-width:2}
+.chart .own{fill:var(--accent)}
+.chart .out{fill:#b91c1c}
+.chart .coa{fill:#fff;stroke:#0369a1;stroke-width:2.5}
+.dot{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-left:.8rem}
+.dot.own{background:var(--accent);margin-left:0}
+.dot.out{background:#b91c1c}
+.dot.coa{background:#fff;border:2.5px solid #0369a1}
+@media print{.no-print{display:none!important}main{padding:0}.labels{gap:4mm}}.find{display:flex;gap:.5rem;flex:1 1 18rem}
+.find input{min-width:0}
+.page-head:has(.find) .actions{flex:0 1 34rem}
+td:first-child>a,td a[href^="/lots/"]{white-space:nowrap}
+td .actions{flex-wrap:nowrap}
+.filters .field{margin:0}

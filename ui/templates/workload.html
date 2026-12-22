@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Workload</h1>
+<p class="hint">Minutes = lots × {{num .D.Set.SetupMinutes}} min preparation + containers × {{num .D.Set.EachMinutes}} min. Share = minutes ÷ {{num .D.Set.DayMinutes}} min available per day × 100. Late work counts for today. A delivery that has not arrived yet is planned for the end of its sampling time of {{.D.Set.DueHours}} hours.</p>
+<div class="days">{{range .D.Days}}
+<section class="card day"><h2>{{.Day.Format "Mon 2 Jan"}}</h2>
+<div class="load{{if gt .Share 100.0}} over{{end}}"><span style="width:{{if gt .Share 100.0}}100{{else}}{{num .Share}}{{end}}%"></span></div>
+<p><strong>{{num .Minutes}} min, {{pct .Share}}</strong><br>{{.Containers}} containers</p>
+<ul>{{range .Jobs}}<li><a href="/jobs/{{.Job.ID}}">{{.Job.Number}}</a> {{.Material.Name}}{{if .Job.Late}} {{badge "bad" "Late"}}{{end}}{{if .Job.Assigned}} <span class="hint">{{.Job.Assigned}}</span>{{end}}</li>{{end}}
+{{range .Lots}}<li><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a> {{.Material.Name}} <span class="hint">expected</span></li>{{end}}</ul>
+</section>{{end}}</div>
+{{end}}

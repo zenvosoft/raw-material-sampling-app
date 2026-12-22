@@ -1,0 +1,43 @@
+{{define "content"}}
+{{$j := .D.Job}}{{$l := .D.Lot}}{{$live := ne $j.Status "done"}}
+<div class="page-head"><h1>{{$j.Number}} {{template "jobstate" $j}}</h1><div class="actions">
+{{if and $live (can $ "operator")}}{{if eq $j.Status "open"}}<a class="button" href="/jobs/{{$j.ID}}/sample">Sample containers</a>{{end}}<a class="button{{if eq $j.Status "open"}} ghost{{end}}" href="/jobs/{{$j.ID}}/results">Enter results</a>{{if .D.NeedsCOA}}<a class="button ghost" href="/jobs/{{$j.ID}}/certificate">Certificate</a>{{end}}{{end}}
+<a class="button ghost" href="/jobs/{{$j.ID}}/labels">Labels</a></div></div>
+<p>{{.D.Material.Label}}, lot <a href="/lots/{{$l.ID}}">{{$l.Number}}</a> from {{.D.Supplier.Name}}, supplier lot {{$l.SupplierLot}}, at {{$l.Place}}.</p>
+{{if .D.Material.Care}}<p class="care"><strong>Protection:</strong> {{.D.Material.Care}}</p>{{end}}
+<div class="grid two">
+<section class="card"><h2>Open {{$j.Open}} of {{$j.Eligible}} containers</h2>
+<ol class="chosen">{{range .D.Draws}}<li class="{{.State}}" title="{{.Note}}">{{.Container}}</li>{{end}}</ol>
+<p class="hint">Drawn at random. {{$j.PlanText}}.{{if $j.Accept}} Counted tests may fail on {{$j.Accept}} of them.{{end}}</p>
+<dl class="facts"><dt>From each</dt><dd><strong>{{num $j.NeedEach}} g</strong> or more</dd><dt>Retained sample</dt><dd>{{if $j.RetainAmount}}{{num $j.RetainAmount}} g{{if $j.RetainPlace}}, {{$j.RetainPlace}}{{end}}{{if not $j.RetainUntil.IsZero}}, until {{date $j.RetainUntil}}{{end}}{{if not $j.RetainGone.IsZero}}, removed {{date $j.RetainGone}}{{end}}{{else}}none{{end}}</dd>
+{{if $j.Booth}}<dt>Booth</dt><dd>{{$j.Booth}}</dd>{{end}}</dl>
+<p class="hint">Amount from each = container tests + (composite tests + retained sample) ÷ opened containers.</p></section>
+<section class="card"><h2>{{$j.ReasonText}}</h2><dl class="facts">
+<dt>Testing</dt><dd>{{template "level" $j.Level}}<br>{{$j.LevelWhy}}</dd>{{if $j.ReasonNote}}<dt>Cause</dt><dd>{{$j.ReasonNote}}</dd>{{end}}
+{{if eq $j.Status "open"}}<dt>Due</dt><dd>{{datetime $j.Due}}{{if $j.Late}} {{badge "bad" "Late"}}{{end}}</dd><dt>Sampler</dt><dd>{{if $j.Assigned}}{{$j.Assigned}}{{else}}not assigned{{end}}</dd>{{else if not $j.SampledAt.IsZero}}<dt>Sampled</dt><dd>{{datetime $j.SampledAt}} by {{$j.SampledBy}}</dd>{{end}}
+{{if $j.DecidedBy}}<dt>Decided</dt><dd>{{datetime $j.DecidedAt}} by {{$j.DecidedBy}}{{if $j.Decision}}: {{$j.Decision}}{{end}}</dd>{{end}}</dl>
+{{if and (eq $j.Status "open") (can $ "operator")}}<details><summary>Assign</summary><form method="post" action="/jobs/{{$j.ID}}/assign">{{csrf $}}{{input .D.F "assigned" "Username of the sampler" "text" "maxlength=60"}}{{input .D.F "due" "Due" "datetime-local" "required"}}<button type="submit">Save</button></form></details>{{end}}
+{{if and (eq $j.Status "open") $j.Reduced (can $ "supervisor")}}<details><summary>Test this lot in full</summary><form method="post" action="/jobs/{{$j.ID}}/full">{{csrf $}}{{input .D.F "why" "Reason" "text" "required" "maxlength=200"}}<button type="submit">Change to full testing</button></form></details>{{end}}
+</section></div>
+<h2>Tests</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Test</th><th>Limits</th><th>Results</th><th>Certificate</th><th>State</th></tr></thead>
+<tbody>{{range .D.Verdict.Lines}}{{$t := .Test}}<tr{{if .Bad}} class="bad-row"{{end}}>
+<td>{{$t.Name}}{{if $t.Critical}} {{badge "bad" "Critical"}}{{end}}<br><span class="hint">{{if $t.Method}}{{$t.Method}}, {{end}}{{if $t.Each}}every opened container{{if $t.Counted}}, counted{{end}}{{else}}composite{{end}}</span></td>
+<td>{{$t.Limits}}</td>
+<td>{{if not $t.Own}}<span class="hint">not tested here</span>{{end}}
+{{range .Results}}<div class="reading"><span class="{{if not .OK}}nok{{end}}">{{if $t.Each}}{{.Container}}: {{end}}{{if $t.Number}}{{num .Value}}{{else if .OK}}pass{{else}}fail{{end}}</span> <span class="hint">{{.By}}{{if .Instrument}}, {{.Instrument}}{{end}}{{if .Note}}, {{.Note}}{{end}}</span>
+{{if and $live (can $ "supervisor") (ne .By $.User.Username)}}<details><summary>Void</summary><form method="post" action="/results/{{.ID}}/void" class="inline">{{csrf $}}<input name="why" placeholder="Reason" aria-label="Reason" required maxlength="200"><button class="ghost" type="submit">Void</button></form></details>{{end}}</div>{{end}}
+{{range .Void}}<div class="reading"><s>{{if $t.Each}}{{.Container}}: {{end}}{{if $t.Number}}{{num .Value}}{{else if .OK}}pass{{else}}fail{{end}}</s> <span class="hint">void by {{.VoidBy}}: {{.VoidWhy}}</span></div>{{end}}
+{{if and $t.Number $t.Each (gt (len .Results) 1)}}<div>Mean <strong>{{num .Mean}}</strong></div>{{end}}
+{{if .Missing}}<span class="hint">Missing: {{.MissingText}}</span>{{end}}</td>
+<td>{{$t.COAText}}{{if .Compared}}<br><span class="{{if .Disagrees}}nok{{else}}hint{{end}}">difference {{num .Difference}}, allowed {{num $t.COATol}}</span>{{end}}</td>
+<td>{{template "linestate" .State}}</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Limits are included in the accepted range. Difference = own mean − certificate.</p>
+{{if $live}}<p class="verdict{{if .D.Verdict.Bad}} bad{{else if .D.Verdict.CanRelease}} good{{end}}">{{.D.Verdict.Text}}</p>
+{{if can $ "supervisor"}}{{if .D.Barred}}<p class="flash">You took part in the sampling or testing. Another quality manager must decide.</p>{{else}}
+<form method="post" action="/jobs/{{$j.ID}}/decide" class="card"><h2>Decide</h2>{{csrf $}}
+<div class="form-grid">{{choose .D.F "outcome" "Decision" .D.Outcome "required"}}{{input .D.F "note" "Reason or condition" "text" "maxlength=500"}}{{if .D.Verdict.CanCondition}}{{input .D.F "reference" "Deviation number" "text" "maxlength=60"}}{{end}}</div>
+<button class="big" type="submit">Save the decision</button></form>{{end}}{{end}}{{end}}
+{{template "history" .D.History}}
+{{end}}

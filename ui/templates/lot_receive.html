@@ -1,0 +1,20 @@
+{{define "content"}}
+{{$l := .D.Lot}}
+<h1>Receive {{$l.Number}}</h1>
+<p>{{.D.Material.Label}} from {{.D.Supplier.Name}}{{if $l.Order}}, order {{$l.Order}}{{end}}. {{template "level" .D.Level}} {{.D.Why}}</p>
+{{if ne $l.Status "expected"}}<p class="flash">This lot has already been received or cancelled. <a href="/lots/{{$l.ID}}">Open the lot</a></p>{{else}}
+<form method="post" action="/lots/{{$l.ID}}/receive" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "supplier_lot" "Supplier lot on the label" "text" "required" "maxlength=60" "autocomplete=off"}}
+{{input .D.F "containers" "Containers counted" "number" "required" "min=1" "max=5000"}}
+{{input .D.F "quantity" (printf "Quantity in %s" .D.Material.Unit) "number" "required" "step=any" "min=0"}}
+{{input .D.F "damaged" "Damaged containers, e.g. 3, 7-9" "text" "maxlength=400"}}
+{{input .D.F "expiry" "Expiry on the label" "date"}}
+{{input .D.F "place" "Quarantine place" "text" "required" "maxlength=60"}}
+{{input .D.F "coa_ref" "Certificate number" "text" "maxlength=80"}}
+</div>
+<p class="hint">Number the containers from 1 to the last one before you go on. Damaged containers are set aside and never drawn.</p>
+{{checkbox .D.F "label_ok" "Material, supplier and lot on every label agree with the delivery note"}}
+{{checkbox .D.F "again" "This is a second delivery of the same supplier lot"}}
+<button class="big" type="submit">Receive into quarantine</button></form>{{end}}
+{{end}}

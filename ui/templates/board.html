@@ -1,0 +1,27 @@
+{{define "content"}}
+<div class="page-head"><h1>Today</h1><div class="actions">
+<form method="get" action="/find" class="find"><input type="search" name="q" placeholder="Scan or type a number" aria-label="Lot or sample number" required autofocus><button type="submit">Open</button></form>
+{{if can $ "operator"}}<a class="button ghost" href="/lots/new">Add a delivery</a>{{end}}</div></div>
+<div class="stats">
+<div class="stat"><strong>{{len .D.ToSample}}</strong><span>Lots to sample</span></div>
+<div class="stat{{if .D.Late}} bad{{end}}"><strong>{{.D.Late}}</strong><span>Sampling is late</span></div>
+<div class="stat"><strong>{{len .D.Testing}}</strong><span>In testing</span></div>
+<div class="stat{{if .D.Ready}} warn{{end}}"><strong>{{len .D.Ready}}</strong><span>Waiting for a decision</span></div>
+<div class="stat"><strong>{{.D.Blocked}}</strong><span>Lots in quarantine</span></div>
+</div>
+{{range .D.NoTests}}<p class="flash error">{{.Label}} has no tests. Deliveries cannot be received. <a href="/materials/{{.ID}}">Enter the tests</a></p>{{end}}
+{{if .D.RetainDue}}<p class="flash"><a href="/retains?state=due">{{.D.RetainDue}} retained samples</a> have passed their storage time.</p>{{end}}
+{{if .D.Ready}}<h2>Waiting for a decision</h2>{{template "jobtable" .D.Ready}}{{end}}
+<h2>To be sampled</h2>{{template "jobtable" .D.ToSample}}
+{{if .D.Testing}}<h2>In testing</h2>{{template "jobtable" .D.Testing}}{{end}}
+<div class="grid two">
+<section><h2>Deliveries due today or late</h2>
+<div class="table-wrap"><table><thead><tr><th>Lot</th><th>Material</th><th>Expected</th><th></th></tr></thead>
+<tbody>{{range .D.Expected}}<tr><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a></td><td>{{.Material.Label}}<br><span class="hint">{{.Supplier.Name}}, {{.Lot.Containers}} containers</span></td><td>{{date .Lot.Expected}}</td><td>{{if can $ "operator"}}<a href="/lots/{{.Lot.ID}}/receive">Receive</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">None.</td></tr>{{end}}</tbody></table></div></section>
+<section><h2>Retest or expiry within {{.D.WarnDays}} days</h2>
+<div class="table-wrap"><table><thead><tr><th>Lot</th><th>Material</th><th>Retest</th><th>Expiry</th></tr></thead>
+<tbody>{{range .D.Soon}}<tr><td><a href="/lots/{{.Lot.ID}}">{{.Lot.Number}}</a>{{if not .Usable}}<br>{{badge "bad" "Blocked"}}{{end}}</td><td>{{.Material.Label}}</td><td>{{date .Lot.Retest}}</td><td>{{date .Lot.Expiry}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">None.</td></tr>{{end}}</tbody></table></div></section>
+</div>
+{{end}}

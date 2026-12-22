@@ -1,0 +1,32 @@
+{{define "content"}}
+{{$l := .D.Lot}}
+<div class="page-head"><h1>{{$l.Number}} {{template "lotstate" $l}}</h1><div class="actions">
+{{if and (eq $l.Status "expected") (can $ "operator")}}<a class="button" href="/lots/{{$l.ID}}/receive">Receive</a>{{end}}
+{{if ne $l.Status "expected"}}<a class="button ghost" href="/lots/{{$l.ID}}/label">Print label</a>{{end}}
+{{if and (ne $l.Status "cancelled") (can $ "operator")}}<a class="button ghost" href="/lots/{{$l.ID}}/edit">Edit</a>{{end}}</div></div>
+{{if ne $l.Status "expected"}}<p class="use {{if .D.Usable}}yes{{else}}no{{end}}"><strong>{{if .D.Usable}}May be used{{else}}Do not use{{end}}</strong> {{.D.UseText}}</p>{{end}}
+<section class="card"><dl class="facts">
+<dt>Material</dt><dd><a href="/materials/{{.D.Material.ID}}">{{.D.Material.Label}}</a></dd>
+<dt>Supplier</dt><dd>{{.D.Supplier.Label}}, {{if eq .D.Source.State "approved"}}approved for this material{{else if eq .D.Source.State "blocked"}}blocked for this material{{else}}on trial for this material{{end}}</dd>
+<dt>Supplier lot</dt><dd>{{if $l.SupplierLot}}{{$l.SupplierLot}}{{else}}not known yet{{end}}</dd>
+<dt>Quantity</dt><dd>{{num $l.Quantity}} {{.D.Material.Unit}} in {{$l.Containers}} containers{{if $l.Damaged}}. Damaged and set aside: {{$l.DamagedText}}{{end}}</dd>
+{{if $l.Order}}<dt>Order</dt><dd>{{$l.Order}}</dd>{{end}}
+{{if eq $l.Status "expected"}}<dt>Expected</dt><dd>{{date $l.Expected}}</dd><dt>Sampling now</dt><dd>{{template "level" .D.Level}} {{.D.Why}} {{.D.Open}} containers to open.</dd>
+{{else if not $l.Arrived.IsZero}}<dt>Arrived</dt><dd>{{datetime $l.Arrived}}, received by {{$l.ReceivedBy}}</dd><dt>Place</dt><dd>{{$l.Place}}</dd>
+<dt>Certificate</dt><dd>{{if $l.COARef}}{{$l.COARef}}{{else}}no number entered{{end}}</dd>
+<dt>Expiry</dt><dd>{{date $l.Expiry}}</dd><dt>Retest on</dt><dd>{{date $l.Retest}}</dd>{{end}}
+{{if .D.Material.Storage}}<dt>Storage</dt><dd>{{.D.Material.Storage}}</dd>{{end}}
+{{if $l.DecidedBy}}<dt>Last decision</dt><dd>{{datetime $l.DecidedAt}} by {{$l.DecidedBy}}{{if $l.Reference}}, {{$l.Reference}}{{end}}{{if $l.Decision}}: {{$l.Decision}}{{end}}</dd>{{else if $l.Decision}}<dt>Cancelled</dt><dd>{{$l.Decision}}</dd>{{end}}
+</dl></section>
+{{if .D.Jobs}}<h2>Samplings</h2>
+<div class="table-wrap"><table><thead><tr><th>Sample</th><th>Reason</th><th>Testing</th><th class="num">Opened</th><th>Sampled</th><th>State</th></tr></thead>
+<tbody>{{range .D.Jobs}}<tr><td><a href="/jobs/{{.ID}}">{{.Number}}</a></td><td>{{.ReasonText}}{{if .ReasonNote}}: {{.ReasonNote}}{{end}}</td><td>{{template "level" .Level}}</td><td class="num">{{.Open}} of {{.Eligible}}</td><td>{{datetime .SampledAt}}</td><td>{{template "jobstate" .}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if and (eq $l.Status "expected") (can $ "operator")}}
+<details class="card"><summary>The delivery is not coming, or was refused at the dock</summary><form method="post" action="/lots/{{$l.ID}}/cancel" class="inline">{{csrf $}}<div class="field"><label for="why">Reason</label><input id="why" name="why" required maxlength="200"></div><button class="danger" type="submit">Cancel the delivery</button></form></details>{{end}}
+{{if and $l.Decided (can $ "supervisor")}}
+<details class="card"><summary>Retest this lot, or sample it again</summary><form method="post" action="/lots/{{$l.ID}}/again">{{csrf $}}
+<p class="hint">The lot goes back into quarantine, and all tests are done here. The certificate of the supplier is not used again.</p>
+<div class="form-grid">{{choose .D.F "reason" "Reason" .D.Reasons "required"}}{{input .D.F "note" "Cause (needed for sampling again)" "text" "maxlength=300"}}{{input .D.F "empty" "Containers already empty, e.g. 1-4, 9" "text" "maxlength=400"}}</div>
+<button type="submit">Back to quarantine and draw containers</button></form></details>{{end}}
+{{template "history" .D.History}}
+{{end}}
